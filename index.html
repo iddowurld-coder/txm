@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Downhill – Catering Office</title>
+<meta name="theme-color" content="#b4501e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#faf8f4;--card:#fff;--tx:#222;--mu:#6b6b6b;--ac:#b4501e;--bd:#e3ddd2;--ok:#2e7d4f;--hol:#c0392b;--off:#999}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1d1b18;--card:#272420;--tx:#eee;--mu:#a8a39a;--ac:#e8895a;--bd:#3b3731;--ok:#6cc08b;--hol:#ef7d70;--off:#777}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,sans-serif}
+header{background:var(--ac);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+header h1{font-size:20px;margin:0}
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px;background:var(--card);border-bottom:1px solid var(--bd)}
+nav button{flex:none;border:0;background:none;color:var(--tx);padding:8px 14px;border-radius:20px;font-size:15px}
+nav button.on{background:var(--ac);color:#fff}
+main{max-width:900px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.big{font-size:22px;font-weight:700}.mu{color:var(--mu);font-size:14px}
+select,input,button.b{font:inherit;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);max-width:100%}
+button.b{background:var(--ac);color:#fff;border:0;cursor:pointer}
+button.g{background:none;border:1px solid var(--bd);color:var(--tx);border-radius:8px;padding:8px 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal div{min-height:54px;border:1px solid var(--bd);border-radius:8px;padding:4px;font-size:13px}
+.cal .h{min-height:0;border:0;text-align:center;color:var(--mu)}
+.cal .s{border-color:var(--ok)}.cal .hd{border-color:var(--hol);color:var(--hol)}.cal .o{color:var(--off);background:rgba(128,128,128,.1)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--bd);padding:6px;text-align:left;vertical-align:top}
+th{background:rgba(128,128,128,.12)}
+.neg{color:var(--hol)}.pos{color:var(--ok)}
+#doc{background:#fff;color:#000;padding:18px;border-radius:8px;font-family:'Times New Roman',Times,serif;font-size:15px}.wk{color:#4f81bd;font-size:17px}.reg{page:reg}
+#doc th{background:#d9eaf2;color:#000}.reg th{background:#9fc5e8!important}#doc td,#doc th{border-color:#555}
+.lh{text-align:center;border-bottom:1px solid #555;padding-bottom:8px;margin-bottom:16px}
+.pg{page-break-after:always;margin-bottom:30px}
+@page{size:letter;margin:.55in}@page reg{size:letter;margin:.5in .71in .5in .79in}@media print{header,nav,.noprint{display:none!important}main{padding:0}body{background:#fff}#doc{padding:0}}
+</style>
+</head>
+<body>
+<header><h1>🍲 Downhill · Maman Dayeno</h1><span id="mlabel"></span></header>
+<nav id="nav"></nav>
+<main id="v"></main>
+<script>
+const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const PEOPLE=6,PRICE=4500;
+const MENU={1:"Rice, Fried banana, Pumpkin, Sweet potato, Beans, Vegetables (Dodo), Meat (chicken), Red sauce, Dessert: Bananas, Potato Fries, Soft drink (fanta)",
+2:"Rice, Potato Fries, Pumpkin, Amateke, Peas, Carrots, Spinach, Fried meat, Red sauce, Dessert: Bananas, Soft drink (fanta)",
+3:"Rice, Sweet Potato Fries, Cassava, Macaroni with minced meat and fromage, Potatoes (Bitogosheje), Green beans, Vegetables (mixed), Fried meat, Red sauce, Dessert: Watermelon + pineapple, Soft drink (fanta)",
+4:"Rice, Potato Fries, Banana (Umunvigi), Corn dough (Kawunga), Sweet potatoes, Pumpkin, Peas, Cassava vegetables (Isombe), Groundnuts, Meat, Sauce (itogosheje), Dessert: Bananas, Soft drink (fanta)",
+5:"Rice, Potatoes (Bikaranze), Banana mixed with Vegetables (dodo), Cassava, Pumpkin, Cabbages (amashu), Beans, Red Sauce, Potato Fries, Dessert: Maracuja, Soft drink (fanta)"};
+const ITEMS=[["Charcoal (amakara) 4 kg",2800],["Worker (umukozi)",2000],["Spices and salsa (ibirungo)",1750],["Tomatoes (inyanya) 1 kg",1000],["Moto transport",1000],["Rice (umuceri) 0.75 kg",1200],["Plantain fries (igitoki)",1200],["Roasted sweet potato (ibijumba)",1200],["Beans (ibishyimbo) 0.5",1000],["Dodo",300],["Chicken (inkoko) 0.5 kg",2250],["Banana (umuneke)",1000],["Fanta",700],["Chips (ibirayi)",1200],["Amateke",2000],["Peas (amashaza)",2000],["Carrots (karoti)",1500],["Beef (inyama z’inka)",3250],["Cassava (imyumbati)",2000],["Mixed vegetables",2000],["Pineapple (inanasi)",1000],["Isombe",2000],["Kawunga 1 kg",1300],["Umunyigi",1200],["Cabbage (amashu)",1000],["Passion fruit (marakuja)",1500],["Sauce ingredients (isosi) – set price",0]];
+let S={off:[],extra:[],exp:[],inv:{}},t=new Date(),cur={y:t.getFullYear(),m:t.getMonth()},tab="home";
+try{const r=localStorage.getItem("downhill_v1");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+function save(){try{localStorage.setItem("downhill_v1",JSON.stringify(S))}catch(e){}}
+Object.assign(MENU,S.menu||{});const BASE=Object.assign({},MENU);
+const $=id=>document.getElementById(id),p2=n=>String(n).padStart(2,"0"),K=(y,m,d)=>y+"-"+p2(m+1)+"-"+p2(d),fmt=n=>Math.round(n).toLocaleString("en-US"),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
+const hc={};
+function hols(y){if(hc[y])return hc[y];const H={},fx=[[0,1,"New Year’s Day"],[0,2,"Day after New Year"],[1,1,"Heroes’ Day"],[3,7,"Genocide Memorial Day"],[4,1,"Labour Day"],[6,1,"Independence Day"],[6,4,"Liberation Day"],[7,15,"Assumption"],[11,25,"Christmas Day"],[11,26,"Boxing Day"]];
+const e=easter(y),add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+H[K(y,e.getMonth(),e.getDate()-2)]="Good Friday";const em=add(e,1);H[K(y,em.getMonth(),em.getDate())]="Easter Monday";
+let f=new Date(y,7,1);while(f.getDay()!=5)f.setDate(f.getDate()+1);H[K(y,7,f.getDate())]="Umuganura";
+fx.forEach(([m,d,n])=>{let x=new Date(y,m,d),o=false;if(x.getDay()==0||x.getDay()==6){while(x.getDay()!=1||H[K(x.getFullYear(),x.getMonth(),x.getDate())])x.setDate(x.getDate()+1);o=true}H[K(x.getFullYear(),x.getMonth(),x.getDate())]=n+(o?" (observed)":"")});
+return hc[y]=H}
+function holName(y,m,d){return hols(y)[K(y,m,d)]}
+function isSvc(y,m,d){const k=K(y,m,d),w=new Date(y,m,d).getDay();if(S.extra.includes(k))return true;if(w==0||w==6)return false;if(holName(y,m,d))return false;return !S.off.includes(k)}
+function svcDays(y,m){const r=[],n=new Date(y,m+1,0).getDate();for(let d=1;d<=n;d++)if(isSvc(y,m,d))r.push(d);return r}
+function monthExp(y,m){const p=y+"-"+p2(m+1);return S.exp.filter(e=>e.date.startsWith(p))}
+function invNo(y,m){const k=y+"-"+p2(m+1);if(S.inv[k])return S.inv[k];return p2(Math.max(1,7+(y-2026)*12+m-11))}
+function tabs(){const T=[["home","Ahabanza"],["menu","Menu"],["cal","Kalendari"],["exp","Ibyaguzwe"],["doc","Inyandiko"]];$("nav").innerHTML=T.map(([k,l])=>`<button class="${tab==k?"on":""}" onclick="tab='${k}';draw()">${l}</button>`).join("")}
+function mpick(){return `<div class="row noprint"><button class="g" onclick="mv(-1)">◀</button><b>${MN[cur.m]} ${cur.y}</b><button class="g" onclick="mv(1)">▶</button></div>`}
+function mv(n){cur.m+=n;if(cur.m<0){cur.m=11;cur.y--}if(cur.m>11){cur.m=0;cur.y++}draw()}
+function home(){const n=svcDays(cur.y,cur.m).length,exp=n*PEOPLE*PRICE,sp=monthExp(cur.y,cur.m).reduce((a,e)=>a+e.total,0),left=exp-sp,td=new Date(),dw=td.getDay();
+const tm=dw>=1&&dw<=5&&isSvc(td.getFullYear(),td.getMonth(),td.getDate())?MENU[dw]:(holName(td.getFullYear(),td.getMonth(),td.getDate())?"Public holiday – no service":"No service today");
+return remind()+mpick()+`<div class="grid"><div class="card"><div class="mu">Service days</div><div class="big">${n}</div></div><div class="card"><div class="mu">Expected from contract</div><div class="big">${fmt(exp)}</div></div><div class="card"><div class="mu">Spent so far</div><div class="big">${fmt(sp)}</div></div><div class="card"><div class="mu">Expected balance</div><div class="big ${left<0?"neg":"pos"}">${fmt(left)}</div></div></div>
+<div class="card"><b>Today’s menu</b> <span class="mu">(${DN[dw]})</span><p>${esc(tm)}</p></div>
+<p class="mu">Expected balance = days × ${PEOPLE} people × ${fmt(PRICE)} RWF minus what you spent. It is money you are due, not cash in hand yet (RMS pays within 45 days).</p>`+pay()+bk()}
+function menu(){return `<div class="card"><b>Menu y’icyumweru (weekly menu)</b><p class="mu">Ushobora guhindura ibyo kurya. Bizajya kuri fagitire no mu bibutsa. Impinduka zitangira ku kwezi uhisemo; amezi yashize ntahinduka. (Changes start from the month you choose; earlier months stay the same.)</p>`+[1,2,3,4,5].map(d=>`<p><b>${DN[d]}</b><br><textarea id="mn${d}" rows="3" style="width:100%">${esc(MENU[d])}</textarea></p>`).join("")+`<div class="row"><label>Guhera ukwezi (start month) <input id="mf" type="month" value="${cur.y}-${p2(cur.m+1)}"></label><button class="b" onclick="svm()">Bika menu</button><span class="mu" id="mm"></span></div></div>`}
+function menuFor(y,m){const ym=y+"-"+p2(m+1);let r=Object.assign({},BASE);(S.mh||[]).slice().sort((a,b)=>a.from<b.from?-1:1).forEach(e=>{if(e.from<=ym)Object.assign(r,e.menu)});return r}
+function applyMenu(){const n=new Date();Object.assign(MENU,menuFor(n.getFullYear(),n.getMonth()))}
+function svm(){const f=$("mf").value;if(!f){$("mm").textContent="Hitamo ukwezi gutangira. (Choose a start month.)";return}const mn={};[1,2,3,4,5].forEach(d=>{const v=$("mn"+d).value.trim();if(v)mn[d]=v});S.mh=(S.mh||[]).filter(e=>e.from!=f);S.mh.push({from:f,menu:mn});save();applyMenu();$("mm").textContent="Menu yabitswe guhera "+f+". (Saved from that month.)"}
+function pay(){const ym=cur.y+"-"+p2(cur.m+1),L=(S.pay||[]).filter(p=>p.ym==ym),got=L.reduce((a,p)=>a+p.amt,0),ex=svcDays(cur.y,cur.m).length*PEOPLE*PRICE,td=new Date();
+return `<div class="card"><b>Amafaranga ya RMS (payments) – ${MN[cur.m]} ${cur.y}</b><div class="grid" style="margin:8px 0"><div><div class="mu">Dutegereje (expected)</div><b>${fmt(ex)}</b></div><div><div class="mu">Yinjiye (received)</div><b>${fmt(got)}</b></div><div><div class="mu">Asigaye (still owed)</div><b class="${ex-got>0?"neg":"pos"}">${fmt(ex-got)}</b></div></div>`+L.map(p=>`<p>${p.date} · ${fmt(p.amt)} RWF · ${esc(p.method)}${p.ref?" · "+esc(p.ref):""} <button class="g" onclick="delP('${p.id}')">✕</button></p>`).join("")+`<div class="row"><input id="pa" type="number" min="0" placeholder="Amafaranga" style="width:120px"><input id="pd" type="date" value="${K(td.getFullYear(),td.getMonth(),td.getDate())}"><select id="pm"><option>Bank</option><option>Cash</option><option>Mobile Money</option></select><input id="pr" placeholder="Reference (si ngombwa)" style="width:150px"><button class="b" onclick="addP()">Andika</button></div><div class="mu" id="pmsg">RMS yishyura mu minsi 45 nyuma yo kwemeza fagitire. (RMS pays within 45 days of approving the invoice.)</div></div>`}
+function addP(){const a=+$("pa").value;if(!(a>0)||!$("pd").value){$("pmsg").textContent="Andika amafaranga n’itariki. (Enter amount and date.)";return}S.pay=S.pay||[];S.pay.push({id:String(Date.now()),ym:cur.y+"-"+p2(cur.m+1),date:$("pd").value,amt:a,method:$("pm").value,ref:$("pr").value.trim()});save();draw()}
+function delP(id){S.pay=(S.pay||[]).filter(p=>p.id!=id);save();draw()}
+function cal(){const f=new Date(cur.y,cur.m,1).getDay(),n=new Date(cur.y,cur.m+1,0).getDate();let h=mpick()+`<p class="mu">Tap a day to mark it off, or to add an extra service day on a weekend. Green = service, red = holiday, grey = no service. Eid dates change every year, so mark them yourself.</p><div class="cal">`+["Su","Mo","Tu","We","Th","Fr","Sa"].map(x=>`<div class="h">${x}</div>`).join("");
+for(let i=0;i<f;i++)h+="<div class='h'></div>";
+for(let d=1;d<=n;d++){const s=isSvc(cur.y,cur.m,d),hn=holName(cur.y,cur.m,d);h+=`<div class="${s?"s":hn?"hd":"o"}" onclick="tg(${d})"><b>${d}</b><br>${s?"Service":hn?esc(hn):"Off"}</div>`}
+return h+`</div><p><b>${svcDays(cur.y,cur.m).length}</b> service days this month.</p>`}
+function tg(d){const k=K(cur.y,cur.m,d),w=new Date(cur.y,cur.m,d).getDay(),wk=w>0&&w<6&&!holName(cur.y,cur.m,d);const rm=(a,x)=>{const i=a.indexOf(x);if(i>=0)a.splice(i,1);return i>=0};
+if(wk){if(!rm(S.off,k))S.off.push(k)}else{if(!rm(S.extra,k))S.extra.push(k)}save();draw()}
+function exp(){const L=monthExp(cur.y,cur.m).sort((a,b)=>a.date<b.date?1:-1),tot=L.reduce((a,e)=>a+e.total,0),td=new Date();
+const dflt=K(cur.y,cur.m,cur.y==td.getFullYear()&&cur.m==td.getMonth()?td.getDate():1);
+let h=mpick()+`<div class="card"><b>Add a purchase</b><div class="row" style="margin-top:8px"><select id="xi" onchange="pp()">${ITEMS.map((i,x)=>`<option value="${x}">${esc(i[0])}</option>`).join("")}<option value="-1">Other item…</option></select><input id="xn" placeholder="Item name" style="display:none"></div>
+<div class="row"><label>Qty <input id="xq" type="number" min="0" step="any" value="1" style="width:80px" oninput="pt()"></label><label>Price each (RWF) <input id="xp" type="number" min="0" step="any" style="width:110px" oninput="pt()"></label><input id="xd" type="date" value="${dflt}"></div>
+<div class="row"><b id="xt">Total: 0</b><button class="b" onclick="addE()">Add</button></div></div>
+<div class="card"><b>Spent this month: ${fmt(tot)} RWF</b><div class="tw"><table><tr><th>Date</th><th>Item</th><th>Qty</th><th>Price</th><th>Total</th><th></th></tr>`+L.map(e=>`<tr><td>${e.date.slice(8)}</td><td>${esc(e.item)}</td><td>${e.qty}</td><td>${fmt(e.price)}</td><td>${fmt(e.total)}</td><td><button class="g" onclick="delE('${e.id}')">✕</button></td></tr>`).join("")+`</table></div></div>`;
+const by={};L.forEach(e=>by[e.item]=(by[e.item]||0)+e.total);const wk={};L.forEach(e=>{const w=Math.ceil(+e.date.slice(8)/7);wk[w]=(wk[w]||0)+e.total});
+h+=`<div class="card"><b>Report</b><p class="mu">By week of the month</p>`+Object.keys(wk).map(w=>`Week ${w}: ${fmt(wk[w])}<br>`).join("")+`<p class="mu">By item</p>`+Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${esc(k)}: ${fmt(v)}<br>`).join("")+`</div>`;return h}
+function pp(){const v=+$("xi").value;$("xn").style.display=v<0?"":"none";$("xp").value=v<0?"":ITEMS[v][1];pt()}
+function pt(){$("xt").textContent="Total: "+fmt((+$("xq").value||0)*(+$("xp").value||0))}
+function addE(){const v=+$("xi").value,nm=v<0?$("xn").value.trim():ITEMS[v][0],q=+$("xq").value,pr=+$("xp").value;if(!nm||!(q>0)||$("xp").value===""||!$("xd").value){$("xt").textContent="Please fill in the item, quantity, price and date.";return}
+S.exp.push({id:String(Date.now()),date:$("xd").value,item:nm,qty:q,price:pr,total:q*pr});save();draw()}
+function delE(id){S.exp=S.exp.filter(e=>e.id!=id);save();draw()}
+function weeks(y,m){const n=new Date(y,m+1,0).getDate(),r=[];let d=new Date(y,m,1);d.setDate(d.getDate()-((d.getDay()+6)%7));while(d<=new Date(y,m,n)){const w=[];for(let i=0;i<5;i++){const x=new Date(d);x.setDate(x.getDate()+i);w.push(x)}r.push(w);d.setDate(d.getDate()+7)}return r}
+function docs(){const y=cur.y,m=cur.m,days=svcDays(y,m),tot=days.length*PEOPLE*PRICE,no=invNo(y,m),nm=new Date(y,m+1,1),issued="01 "+MN[nm.getMonth()]+" "+nm.getFullYear(),last=new Date(y,m+1,0).getDate(),per="01 "+MN[m]+" "+y+" - "+last+" "+MN[m]+" "+y;
+const lh=`<div class="lh"><b style="font-size:20px">DOWNHILL GUEST HOUSE</b><br>Reception: +250 787 947 691 | +250 788 412 613 | +250 788 843 394<br>Email: downhillguesthouse@gmail.com<br>TIN: 133647926</div>`;
+const wl=weeks(y,m).map(w=>w.filter(x=>x.getMonth()==m&&isSvc(y,m,x.getDate()))).filter(w=>w.length);
+let h=mpick()+`<div class="card noprint"><div class="row"><label>Invoice number <input id="in" value="${no}" style="width:70px" onchange="S.inv['${y}-${p2(m+1)}']=this.value;save();draw()"></label></div><p class="mu">${days.length} service days × ${PEOPLE} people × ${fmt(PRICE)} = <b>${fmt(tot)} RWF</b>. Bonyeza “Bika PDF”, hanyuma uhitemo “Save as PDF”. (Press the button, then choose Save as PDF.) Only the documents below are printed.</p><button class=\"b\" onclick=\"window.print()\">Bika PDF</button></div><div id="doc">`;
+h+=`<div class="pg">${lh}<p style="text-align:right"><i><b>Date: ${issued}</b></i></p><p>To: Chief Executive Officer<br>Rwanda Medical Supply (RMS)</p><p><b>Subject: Submission of Invoice No. ${esc(no)} — Catering Services (${per.replace(" - "," - ")})</b></p><p>Dear Sir,</p>
+<p>We write to formally submit Invoice No. ${esc(no)} for catering and restoration services provided by Downhill Guest House to Rwanda Medical Supply (RMS) staff (Muhanga) during the period from ${per.replace(" - "," to ")}.</p>
+<p>Services were delivered on weekdays (Monday to Friday) during this period, covering ${days.length} service days. Each day, one meal was provided to ${PEOPLE} persons. The attached invoice details the service dates, daily meal description and amounts.</p>
+<p>The unit price is ${fmt(PRICE)} RWF per person per meal, for ${PEOPLE} persons, making ${fmt(PEOPLE*PRICE)} RWF per service day. The Grand Total is ${fmt(tot)} RWF (inclusive of VAT) for the entire period.</p>
+<p>All services were delivered as agreed, and we trust they were received to your satisfaction.</p><p>Please review and approve the attached invoice at your earliest convenience so we can process payment accordingly.</p><p>Thank you for the trust you have placed in Downhill Guest House. We look forward to your continued partnership.</p><p>Yours sincerely,</p><p>Title: Operations Manager<br>Name: Bernadette TUYIZERE</p></div>`;
+h+=`<div class="pg">${lh}<p style="text-align:center"><b>INVOICE</b></p><p>Invoice Number: ${esc(no)}<br>Date Issued: ${issued}<br>Client: Rwanda Medical Supply (RMS)<br>Period of Service: ${per} (Monday - Friday)</p><p>Dear Sir,</p><p>Please find below Invoice No. ${esc(no)} for catering/restoration services delivered to RMS staff, Muhanga branch, covering the period from ${per.replace(" - "," to ")}. Services are broken down by week and date below.</p><p><b>Catering Services</b></p><p><b>Unit Price: ${fmt(PRICE)} RWF/person/meal | Persons/day: ${PEOPLE} | Daily Total: ${fmt(PEOPLE*PRICE)} RWF</b></p></div>`;
+wl.forEach((w,i)=>{const a=w[0].getDate(),b=w[w.length-1].getDate();h+=`<div class="pg">${lh}<p class="wk"><b>Week ${i+1}: ${a} - ${b} ${MN[m]} ${y}</b></p><table><tr><th>Day</th><th>Date</th><th>Menu Description</th><th>Persons</th><th>Total (RWF)</th></tr>`+w.map(x=>{const dw=x.getDay();return `<tr><td>${DN[dw]}</td><td>${p2(x.getDate())} ${MN[m]} ${y}</td><td>${dw>=1&&dw<=5?menuFor(y,m)[dw]:"Extra service day"}</td><td>${PEOPLE}</td><td>${fmt(PEOPLE*PRICE)}</td></tr>`}).join("")+`<tr style="background:#ededed"><td colspan="4"><b>Week Subtotal</b></td><td><b>${fmt(w.length*PEOPLE*PRICE)}</b></td></tr></table>`+(i<wl.length-1?"</div>":"")});
+h+=`<p><b>GRAND TOTAL (incl. VAT): ${fmt(tot)} RWF</b></p><p>Total Days Served: ${days.length}</p><p>Payment Details<br>Account Holder: Uwamariya Marie Goretti<br>Account Number: 4015103334234<br>Bank Name: Equity Bank</p><p>Prepared by Bernadette TUYIZERE<br>Operations Manager</p><p>Signature: ____________________<br>Date: ____________________</p><p>For RMS Approval<br>Approved by (Name/Title): ____________________<br>Signature: ____________________<br>Date: ____________________</p><p>Thank you for your continued partnership.</p></div>`;
+weeks(y,m).forEach((w,i)=>{const a=w[0],b=w[4],tt=a.getMonth()==b.getMonth()?`${p2(a.getDate())}-${p2(b.getDate())} ${MN[b.getMonth()]} ${b.getFullYear()}`:`${p2(a.getDate())} ${MN[a.getMonth()]} ${a.getFullYear()} - ${p2(b.getDate())} ${MN[b.getMonth()]} ${b.getFullYear()}`;
+h+=`<div class="pg reg"><p style="text-align:center"><b>RWANDA MEDICAL SUPPLY ( MUHANGA BRANCH )<br>WEEKLY EMPLOYEE MEAL CONSUMPTION REGISTER</b></p><p><b>Week ${i+1} : ${tt}</b></p><table><tr><th>No.</th><th>Worker Name</th>`+w.map(x=>`<th>${DN[x.getDay()]}</th>`).join("")+`</tr><tr><td></td><td></td>`+w.map(x=>{const inM=x.getMonth()==m,hn=holName(x.getFullYear(),x.getMonth(),x.getDate());return `<td>Date:<br><b>${p2(x.getDate())} ${MN[x.getMonth()]} ${x.getFullYear()}</b><br>${!inM?"<b>COVERED IN "+MN[x.getMonth()].toUpperCase()+" REGISTER</b>":hn?"<b>"+esc(hn.toUpperCase())+"</b>":"Signature:"}</td>`}).join("")+`</tr>`+[1,2,3,4,5,6].map(n=>`<tr style="height:46px"><td>${n}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join("")+`</table></div>`});
+return h+`</div>`}
+const MK={1:[5,6,7,8,9,10,11,12],2:[5,13,14,15,16,17,11,12],3:[5,7,18,8,19,17,20,12],4:[5,13,15,21,10,22,11,12],5:[5,23,24,13,8,25,12]},FX=[0,1,2,3,4];
+function tgt(){const n=new Date(),a=new Date(n.getFullYear(),n.getMonth(),n.getDate()+(n.getHours()<15?0:1)),w=a.getDay();return w>=1&&w<=5&&isSvc(a.getFullYear(),a.getMonth(),a.getDate())?a:null}
+function msgs(){const n=new Date(),h=n.getHours(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate(),dw=n.getDay(),r=[],hn=holName(y,m,d);
+if(isSvc(y,m,d)&&dw>=1&&dw<=5)r.push("Today’s menu: "+MENU[dw]);else r.push(hn?"Today is "+hn+", so there is no service. Enjoy your rest!":"There is no service today. Rest well!");
+const a=new Date(y,m,d+1),aw=a.getDay();if(aw>=1&&aw<=5&&isSvc(a.getFullYear(),a.getMonth(),a.getDate()))r.push("Tomorrow’s menu: "+MENU[aw]);
+if(isSvc(y,m,d)&&h>=10&&!S.exp.some(e=>e.date==K(y,m,d)))r.push("You haven’t recorded any purchases today yet.");
+const sd=svcDays(y,m);if(sd.length&&d>=sd[sd.length-1])r.push("The month is ending. Prepare the invoice in Documents.");else if(d<=3)r.push("A new month has started. Last month’s invoice can be prepared in Documents.");
+return r}
+function remind(){const n=new Date(),h=n.getHours(),g=h<12?"Good morning":h<17?"Good afternoon":"Good evening",t2=tgt();let c=`<div class="card"><div class="big">${g}, Maman Dayeno 👋</div>`+msgs().map(x=>`<p>${x}</p>`).join("");
+if(t2){const k=K(t2.getFullYear(),t2.getMonth(),t2.getDate()),L=FX.concat(MK[t2.getDay()]);c+=`<b>Market list for ${DN[t2.getDay()]}</b>`+L.map(i=>`<div class="row" style="margin:6px 0"><label><input type="checkbox" ${(S.pre||{})[k+i]?"checked":""} onchange="ck('${k}',${i},this.checked)"> ${esc(ITEMS[i][0])} <span class="mu">${ITEMS[i][1]?fmt(ITEMS[i][1])+" RWF":"set the price in Expenses"}</span></label></div>`).join("")+`<div class="row"><button class="b" onclick="rec('${k}')">Record ticked items as purchases</button></div>`}
+c+=`<div class="row"><button class="g" onclick="nt()">${S.notif?"🔔 Notifications on":"🔔 Turn on notifications"}</button><span class="mu">${esc(window.nmsg||"")}</span></div></div>`;return c}
+function ck(k,i,v){S.pre=S.pre||{};S.pre[k+i]=v||undefined;save()}
+function rec(k){const n=new Date(),dt=K(n.getFullYear(),n.getMonth(),n.getDate());let c=0;S.pre=S.pre||{};ITEMS.forEach((it,i)=>{if(S.pre[k+i]&&it[1]>0){S.exp.push({id:Date.now()+"_"+i,date:dt,item:it[0],qty:1,price:it[1],total:it[1]});c++}delete S.pre[k+i]});save();window.nmsg=c?c+" purchases recorded at the usual prices. Change a price by deleting and re-adding it in Expenses.":"Nothing to record.";draw()}
+function nt(){try{if(!("Notification" in window)){window.nmsg="Notifications are not available here. Reminders show on Home.";draw();return}Notification.requestPermission().then(p=>{S.notif=p=="granted";save();window.nmsg=S.notif?"Notifications are on while the app is open.":"Notifications were not allowed.";draw()})}catch(e){window.nmsg="Notifications are not available here. Reminders show on Home.";draw()}}
+function chk(){try{if(!S.notif||Notification.permission!="granted")return;const n=new Date(),k=K(n.getFullYear(),n.getMonth(),n.getDate());if(n.getHours()>=7&&S.last!=k){S.last=k;save();new Notification("Good morning, Maman Dayeno 🌞",{body:msgs().slice(0,2).join(" ")})}}catch(e){}}
+const KD=["Ku cyumweru","Kuwa mbere","Kuwa kabiri","Kuwa gatatu","Kuwa kane","Kuwa gatanu","Kuwa gatandatu"];
+function gv(k,i){const v=(S.pv||{})[k+i]||{};return{c:!!v.c,q:v.q==null||isNaN(v.q)?1:v.q,p:v.p==null||isNaN(v.p)?ITEMS[i][1]:v.p}}
+function pv(k,i,f,val){S.pv=S.pv||{};const v=S.pv[k+i]=S.pv[k+i]||{};v[f]=f=="c"?val:parseFloat(val);save();upd(k)}
+function upd(k){let s=0;ITEMS.forEach((it,i)=>{const v=gv(k,i);if(v.c)s+=v.q*v.p});const e=$("mt");if(e)e.textContent="Jumla: "+fmt(s)+" RWF"}
+function msgs(){const n=new Date(),h=n.getHours(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate(),dw=n.getDay(),r=[],hn=holName(y,m,d);
+if(dw==1||dw==5)r.push("🛒 Wagiye ku isoko? Ese ibyo dukeneye byose birahari? (Have you been to the market? Do we have everything?)");
+if(isSvc(y,m,d)&&dw>=1&&dw<=5)r.push("Menu y’uyu munsi (today): "+MENU[dw]);else r.push(hn?"Uyu munsi ni "+hn+", nta serivisi. Ruhuka neza! (No service today.)":"Nta serivisi uyu munsi. Ruhuka neza! (No service today.)");
+const a=new Date(y,m,d+1),aw=a.getDay();if(aw>=1&&aw<=5&&isSvc(a.getFullYear(),a.getMonth(),a.getDate()))r.push("Ejo hazaba (tomorrow): "+MENU[aw]);
+if(isSvc(y,m,d)&&h>=10&&!S.exp.some(e=>e.date==K(y,m,d)))r.push("Ntiwandika ibyo waguze uyu munsi. (No purchases recorded today.)");
+const sd=svcDays(y,m);if(sd.length&&d>=sd[sd.length-1])r.push("Ukwezi kurarangiye. Tegura fagitire muri Inyandiko. (Month ending: prepare the invoice.)");else if(d<=3)r.push("Ukwezi gushya kwatangiye. Fagitire y’ukwezi gushize ushobora kuyitegura muri Inyandiko. (New month: last month’s invoice can be prepared.)");
+if(S.exp.length&&(!S.bkt||Date.now()-S.bkt>2592e6))r.push("Ibuka kubika amakuru (backup) hasi kuri Ahabanza. (Remember to make a backup.)");
+return r}
+function remind(){const n=new Date(),h=n.getHours(),g=h<12?"Mwaramutse":"Mwiriwe",t2=tgt();let c=`<div class="card"><div class="big">${g}, Maman Dayeno 👋</div>`+msgs().map(x=>`<p>${x}</p>`).join("");
+if(t2){const k=K(t2.getFullYear(),t2.getMonth(),t2.getDate()),L=FX.concat(MK[t2.getDay()]);c+=`<b>Ibyo kugura ku isoko (market list) – ${KD[t2.getDay()]}</b><p class="mu">Hitamo icyo waguze, hindura ingano n’igiciro uko bimeze ku isoko, hanyuma wemeze. (Tick, adjust quantity and price, then confirm.)</p>`+L.map(i=>{const v=gv(k,i);return `<div class="row" style="margin:6px 0"><label style="flex:1 1 180px"><input type="checkbox" ${v.c?"checked":""} onchange="pv('${k}',${i},'c',this.checked)"> ${esc(ITEMS[i][0])}</label><input type="number" min="0" step="any" value="${v.q}" style="width:64px" title="Ingano" oninput="pv('${k}',${i},'q',this.value)"><input type="number" min="0" step="any" value="${v.p}" style="width:96px" title="Igiciro (RWF)" oninput="pv('${k}',${i},'p',this.value)"></div>`}).join("")+`<div class="row"><b id="mt"></b><button class="b" onclick="rec('${k}')">Emeza ibyaguzwe</button></div>`}
+c+=`<div class="row"><button class="g" onclick="nt()">${S.notif?"🔔 Amatangazo arafunguye":"🔔 Fungura amatangazo"}</button><span class="mu">${esc(window.nmsg||"")}</span></div></div>`;return c}
+function rec(k){const n=new Date(),dt=K(n.getFullYear(),n.getMonth(),n.getDate());let c=0,sk=0;ITEMS.forEach((it,i)=>{const v=gv(k,i);if(!v.c)return;if(v.p>0&&v.q>0){S.exp.push({id:Date.now()+"_"+i,date:dt,item:it[0],qty:v.q,price:v.p,total:v.q*v.p});c++;delete S.pv[k+i]}else sk++});save();window.nmsg=(c?c+" byanditswe muri Ibyaguzwe. ":"Nta cyanditswe. ")+(sk?sk+" nta giciro byahawe, shyiraho igiciro.":"");draw()}
+function nt(){try{if(!("Notification" in window)){window.nmsg="Amatangazo ntaboneka hano. Wibutsa ugaragara kuri Ahabanza.";draw();return}Notification.requestPermission().then(p=>{S.notif=p=="granted";save();window.nmsg=S.notif?"Amatangazo azaza igihe porogaramu ifunguye.":"Amatangazo ntiyemewe.";draw()})}catch(e){window.nmsg="Amatangazo ntaboneka hano. Wibutsa ugaragara kuri Ahabanza.";draw()}}
+function chk(){try{if(!S.notif||Notification.permission!="granted")return;const n=new Date(),k=K(n.getFullYear(),n.getMonth(),n.getDate());if(n.getHours()>=7&&S.last!=k){S.last=k;save();new Notification("Mwaramutse, Maman Dayeno 🌞",{body:msgs().slice(0,2).join(" ")})}}catch(e){}}
+function bk(){return `<div class="card"><b>Bika amakuru (Backup)</b><p class="mu">Kora backup rimwe mu kwezi, hanyuma uyohereze kuri WhatsApp yawe cyangwa uyibike muri Notes. (Make a backup monthly and send it to yourself.)${S.bk?" Backup iheruka: "+S.bk:""}</p><div class="row"><button class="g" onclick="mkbk()">Kora backup</button><button class="g" onclick="rsbk()">Subiza amakuru (Restore)</button></div><textarea id="bkt" rows="4" style="width:100%" placeholder="Backup izagaragara hano. Cyangwa shyiramo backup wabitse, ukande Subiza."></textarea><div class="mu" id="bkm"></div></div>`}
+function mkbk(){S.bk=new Date().toLocaleDateString("en-GB");S.bkt=Date.now();save();const t=$("bkt");t.value=JSON.stringify(S);t.focus();t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}$("bkm").textContent="Backup yateguwe. Kopera ibiri mu kazu, ubibike kuri WhatsApp cyangwa Notes. (Copy the text and save it.)"}
+function rsbk(){let ok=false;try{const o=JSON.parse($("bkt").value);if(!o||!Array.isArray(o.exp)||!Array.isArray(o.off))throw 0;S=Object.assign({off:[],extra:[],exp:[],inv:{}},o);Object.assign(MENU,S.menu||{});save();ok=true}catch(e){}if(ok){draw();$("bkm").textContent="Amakuru yagarutse. (Restored.)"}else $("bkm").textContent="Iyi backup si yo. Ongera ugerageze. (Not a valid backup.)"}
+function draw(){tabs();applyMenu();setTimeout(()=>{const t3=tgt();if(tab=="home"&&t3)upd(K(t3.getFullYear(),t3.getMonth(),t3.getDate()))},0);$("mlabel").textContent=MN[cur.m]+" "+cur.y;$("v").innerHTML=({home,menu,cal,exp,doc:docs})[tab]();if(tab=="exp")pp()}
+draw();setInterval(chk,60000);chk();
+</script>
+</body>
+</html>
